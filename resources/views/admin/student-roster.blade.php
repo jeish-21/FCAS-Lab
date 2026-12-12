@@ -108,7 +108,7 @@
                             <i class="fa-solid fa-graduation-cap"></i> Enrolled & Registered Students
                         </h3>
                         <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; padding: 4px 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;">
-                            Total: {{ $students->count() }}
+                            Total: {{ $students->total() }}
                         </span>
                     </div>
 
@@ -156,6 +156,10 @@
                                 @endforelse
                             </tbody>
                         </table>
+
+                        <div style="margin-top: 15px;">
+                            {{ $students->links() }}
+                        </div>
                     </div>
                 </div>
 

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Route;
 
 class AdminLoginRedirectTest extends TestCase
 {
@@ -18,5 +20,15 @@ class AdminLoginRedirectTest extends TestCase
         $response = $this->get('/faculty/dashboard');
 
         $response->assertRedirect(route('login', ['role' => 'faculty']));
+    }
+
+    public function test_superadmin_can_access_admin_role_routes(): void
+    {
+        Route::middleware('role:admin')->get('/test-admin-role', fn () => response()->noContent());
+
+        $response = $this->actingAs(new User(['role' => 'superadmin']))
+            ->get('/test-admin-role');
+
+        $response->assertNoContent();
     }
 }

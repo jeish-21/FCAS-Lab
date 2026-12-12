@@ -113,7 +113,7 @@
                             <i class="fa-solid fa-headset"></i> User Helpdesk & Support Issues
                         </h3>
                         <span style="background: rgba(167, 139, 250, 0.2); color: #c084fc; border: 1px solid #a855f7; padding: 4px 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;">
-                            Total: {{ $tickets->count() }}
+                            Total: {{ $tickets->total() }}
                         </span>
                     </div>
 
@@ -178,6 +178,10 @@
                                 @endforelse
                             </tbody>
                         </table>
+
+                        <div style="margin-top: 15px;">
+                            {{ $tickets->links() }}
+                        </div>
                     </div>
                 </div>
 

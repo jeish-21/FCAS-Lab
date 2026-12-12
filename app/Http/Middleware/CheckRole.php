@@ -24,7 +24,10 @@ class CheckRole
         $userRole = auth()->user()->role; // Assumed nga naa kay 'role' column sa users table
 
         // 3. I-check kung ang user role kay kesagaran pareho sa gisugo o allowed
-        if ($userRole !== $role) {
+        $hasRequiredRole = $userRole === $role
+            || ($role === 'admin' && $userRole === 'superadmin');
+
+        if (! $hasRequiredRole) {
             // Kung dili pwede, i-abort o i-redirect pabalik (Unauthorized / 403)
             abort(403, 'Unauthorized action.');
         }

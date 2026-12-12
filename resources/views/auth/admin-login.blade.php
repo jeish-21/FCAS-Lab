@@ -22,6 +22,16 @@
                 ADMIN/STAFF LOGIN <span class="email-note">(requires @ssct.edu.ph email)</span>
             </h2>
 
+            @if ($errors->any())
+                <div role="alert" style="background: rgba(220, 53, 69, 0.25); border: 1px solid #dc3545; color: #ffffff; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; text-align: left;">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        @foreach ($errors->all() as $error)
+                            <li><i class="fa-solid fa-circle-exclamation" style="margin-right: 4px;"></i> {{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('login.post') }}" method="POST" class="login-form">
                 @csrf
                 <input type="hidden" name="role" value="admin">
@@ -29,7 +39,7 @@
                 <div class="input-field-wrapper">
                     <div class="input-box">
                         <i class="fa-regular fa-user input-icon"></i>
-                        <input type="text" name="email" id="admin_email" placeholder="Enter your Admin Email" required>
+                        <input type="text" name="email" id="admin_email" placeholder="Enter your Admin Email" value="{{ old('email') }}" required>
                         <span class="domain-badge">@ssct.edu.ph</span>
                     </div>
                     <span class="input-subtext">For Department Admins & System Administrators only.</span>

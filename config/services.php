@@ -22,6 +22,14 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    'classroom' => [
+        'webhook_secret' => env('CLASSROOM_WEBHOOK_SECRET'),
+    ],
+
+    'dummyjson' => [
+        'base_url' => env('DUMMYJSON_BASE_URL', 'https://dummyjson.com'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

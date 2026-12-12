@@ -108,7 +108,7 @@
                             <i class="fa-solid fa-user-tie"></i> Registered Faculty Members
                         </h3>
                         <span style="background: rgba(96, 165, 250, 0.2); color: #60a5fa; border: 1px solid #3b82f6; padding: 4px 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;">
-                            Total: {{ $faculties->count() }}
+                            Total: {{ $faculties->total() }}
                         </span>
                     </div>
 
@@ -121,6 +121,7 @@
                                     <th style="padding: 12px 15px;">Department</th>
                                     <th style="padding: 12px 15px;">Designation</th>
                                     <th style="padding: 12px 15px; text-align: center;">Account Status</th>
+                                    <th style="padding: 12px 15px; text-align: center;">Schedule</th>
                                 </tr>
                             </thead>
                             <tbody style="font-size: 0.9rem;">
@@ -144,16 +145,25 @@
                                             <span style="background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #eab308; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;">Pending</span>
                                         @endif
                                     </td>
+                                    <td style="padding: 14px 15px; text-align: center;">
+                                        <a href="{{ route('admin.faculty-schedule', $faculty->id) }}" class="btn-green-post" style="display: inline-block; padding: 8px 12px; text-decoration: none;">
+                                            Manage Schedule
+                                        </a>
+                                    </td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="5" style="padding: 25px; text-align: center; color: rgba(255,255,255,0.6);">
+                                    <td colspan="6" style="padding: 25px; text-align: center; color: rgba(255,255,255,0.6);">
                                         No faculty members found matching the selected criteria.
                                     </td>
                                 </tr>
                                 @endforelse
                             </tbody>
                         </table>
+
+                        <div style="margin-top: 15px;">
+                            {{ $faculties->links() }}
+                        </div>
                     </div>
                 </div>
 

@@ -113,7 +113,7 @@
                             <i class="fa-solid fa-calendar-check"></i> Master Appointments List
                         </h3>
                         <span style="background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #eab308; padding: 4px 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;">
-                            Total Records: {{ $appointments->count() }}
+                            Total Records: {{ $appointments->total() }}
                         </span>
                     </div>
 
@@ -170,6 +170,10 @@
                                 @endforelse
                             </tbody>
                         </table>
+
+                        <div style="margin-top: 15px;">
+                            {{ $appointments->links() }}
+                        </div>
                     </div>
                 </div>
 

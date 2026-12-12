@@ -9,7 +9,16 @@ class Appointment extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'student_id',
+        'faculty_id',
+        'reason',
+        'description',
+        'consultation_type',
+        'appointment_date',
+        'time_slot',
+        'status',
+    ];
 
     // Relationship para sa Student nga nag-book
     public function student()

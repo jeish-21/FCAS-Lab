@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\FacultyAnnouncementRequest;
+use App\Http\Requests\FacultyQuickPostRequest;
+use App\Services\AnnouncementService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class AnnouncementController extends Controller
 {
+    public function __construct(
+        protected AnnouncementService $announcementService
+    ) {}
+
     /**
      * ==========================================
      * FACULTY ANNOUNCEMENT METHODS
@@ -18,63 +22,36 @@ class AnnouncementController extends Controller
     // 1. Ipakita ang Announcements page sa Faculty
     public function facultyIndex()
     {
-        $facultyId = Auth::id();
-        $announcements = collect();
-
-        if (Schema::hasTable('announcements')) {
-            $announcements = DB::table('announcements')
-                ->where('user_id', $facultyId)
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
+        $announcements = $this->announcementService->forFaculty(Auth::id());
 
         return view('faculty.announcements', compact('announcements'));
     }
 
     // 2. I-store o I-save ang bag-ong Announcement gikan sa Faculty
-    public function facultyStore(Request $request)
+    public function facultyStore(FacultyAnnouncementRequest $request)
     {
-        $request->validate([
-            'title'           => 'required|string|max:255',
-            'target_audience' => 'required|string',
-            'content'         => 'required|string',
-        ]);
-
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        if (Schema::hasTable('announcements')) {
-            DB::table('announcements')->insert([
-                'user_id'         => $user->id,
-                'title'           => $request->input('title'),
-                'target_audience' => $request->input('target_audience'),
-                'content'         => $request->input('content'),
-                'author'          => $user->name ?? 'Faculty Member',
-                'created_at'      => now(),
-                'updated_at'      => now(),
-            ]);
-        }
+        $this->announcementService->store([
+            'user_id'         => $user->id,
+            'title'           => $request->input('title'),
+            'target_audience' => $request->input('target_audience'),
+            'content'         => $request->input('content'),
+            'author'          => $user->name ?? 'Faculty Member',
+        ]);
 
         return back()->with('success', 'Announcement published successfully!');
     }
 
     // 3. Quick Post Announcement gikan sa Faculty
-    public function facultyQuickPost(Request $request)
+    public function facultyQuickPost(FacultyQuickPostRequest $request)
     {
-        $request->validate([
-            'message' => 'required|string',
-        ]);
-
-        if (Schema::hasTable('announcements')) {
-            DB::table('announcements')->insert([
-                'user_id'    => Auth::id(),
-                'title'      => 'Faculty Announcement',
-                'content'    => $request->input('message'),
-                'author'     => Auth::user()->name ?? 'Faculty Member',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        $this->announcementService->quickPost(
+            Auth::id(),
+            Auth::user()->name ?? 'Faculty Member',
+            $request->input('message')
+        );
 
         return back()->with('success', 'Announcement posted successfully! Students can now see this in their Announcements module.');
     }
@@ -82,12 +59,7 @@ class AnnouncementController extends Controller
     // 4. Pagtangtang o Delete sa Announcement
     public function facultyDelete($id)
     {
-        if (Schema::hasTable('announcements')) {
-            DB::table('announcements')
-                ->where('id', $id)
-                ->where('user_id', Auth::id())
-                ->delete();
-        }
+        $this->announcementService->delete((int) $id, Auth::id());
 
         return back()->with('success', 'Announcement deleted successfully!');
     }
@@ -102,13 +74,7 @@ class AnnouncementController extends Controller
     // 5. Ipakita ang tanang Announcements sa Student side
     public function studentIndex()
     {
-        $announcements = collect();
-
-        if (Schema::hasTable('announcements')) {
-            $announcements = DB::table('announcements')
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
+        $announcements = $this->announcementService->all();
 
         return view('student.announcements', compact('announcements'));
     }

@@ -114,3 +114,20 @@ The following screenshots demonstrate the RBAC implementation and authorization 
 ### 7. Reflection
 
 One challenge in implementing RBAC was ensuring that each user role could access only its designated routes. Creating and registering the custom middleware required careful configuration and testing. Server-side authorization is necessary because users may attempt to access restricted URLs directly instead of navigating through the application's interface. By checking authentication and roles on the server, the application helps prevent unauthorized access to protected features.
+
+## Student email notifications
+
+FCAS uses Laravel 12's built-in Resend mail transport and the official `resend/resend-php` SDK. The SDK is included as a project dependency. The default local mailer remains `log`, so local test messages are written to `storage/logs/laravel.log` without contacting Resend.
+
+Create a Resend account on its free plan, create an API key, then configure:
+
+```dotenv
+MAIL_MAILER=resend
+RESEND_API_KEY=re_your_api_key
+MAIL_FROM_ADDRESS=notifications@your-verified-domain.example
+MAIL_FROM_NAME="FCAS"
+```
+
+In Resend, verify the sender domain and complete its DNS verification before sending to students. A Resend-provided onboarding sender may be used only within the recipient restrictions Resend currently applies to it. Keep the API key private and do not commit `.env`; after changing environment configuration, run `php artisan config:clear` (or rebuild the production config cache).
+
+Registration decisions, appointment bookings/status changes, and student support-ticket creation/status changes send synchronous email after the corresponding data change is saved. Appointment-booking email runs after the transaction commits. Delivery errors are logged with the event and exception type only; they do not undo the saved business operation. No queue worker is required for these messages. In-app database notifications remain available independently.

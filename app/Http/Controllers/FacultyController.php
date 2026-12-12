@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FacultyScheduleRequest;
+use App\Services\FacultyService;
 use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\Appointment;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Carbon\Carbon;
 
 class FacultyController extends Controller
 {
+    public function __construct(
+        protected FacultyService $facultyService
+    ) {}
+
     /**
      * ==========================================
      * FACULTY DASHBOARD & PROFILE METHODS
@@ -40,82 +41,17 @@ class FacultyController extends Controller
     // 3. Ipakita ang Master Schedules ug Active Student Appointments
     public function mySchedule()
     {
-        $facultyId = Auth::id();
-        $schedules = collect();
-        $approvedAppointments = collect();
+        $data = $this->facultyService->scheduleOverview(Auth::id());
 
-        if (Schema::hasTable('faculty_schedules')) {
-            $schedules = DB::table('faculty_schedules')
-                ->where('faculty_id', $facultyId)
-                ->get();
-        }
-
-        if (Schema::hasTable('appointments')) {
-            // Fetch ALL non-cancelled/non-rejected student appointments
-            $approvedAppointments = Appointment::with('student')
-                ->where('faculty_id', $facultyId)
-                ->whereIn('status', ['pending', 'approved', 'confirmed', 'accepted'])
-                ->get();
-        }
-
-        return view('faculty.my-schedule', compact('schedules', 'approvedAppointments'));
+        return view('faculty.my-schedule', $data);
     }
 
     // 4. I-save, I-update, o I-clear ang Schedule Slot
-    public function saveSchedule(Request $request)
+    public function saveSchedule(FacultyScheduleRequest $request)
     {
-        $request->validate([
-            'day_of_week' => 'required_without:schedule_date|nullable|in:Mon,Tue,Wed,Thu,Fri,Sat,Sun',
-            'schedule_date' => 'nullable|date_format:Y-m-d',
-            'time_slot'   => 'required|string',
-            'slot_type'   => 'required|in:Consultation,Lecture,Break,Unavailable,Empty,Clear',
-        ]);
+        $message = $this->facultyService->saveSchedule(Auth::id(), $request->validated());
 
-        $facultyId = Auth::id();
-        $slotType  = $request->input('slot_type');
-        $scheduleDate = $request->input('schedule_date');
-        $dayOfWeek = $scheduleDate
-            ? Carbon::parse($scheduleDate)->format('D')
-            : $request->input('day_of_week');
-
-        if (Schema::hasTable('faculty_schedules')) {
-            if ($slotType === 'Empty' || $slotType === 'Clear') {
-                $query = DB::table('faculty_schedules')
-                    ->where('faculty_id', $facultyId)
-                    ->where('time_slot', $request->input('time_slot'));
-                if ($scheduleDate) {
-                    $query->whereDate('schedule_date', $scheduleDate);
-                } else {
-                    $query->whereNull('schedule_date')->where('day_of_week', $dayOfWeek);
-                }
-                $query->delete();
-
-                return back()->with('success', 'Schedule slot cleared and set to Empty!');
-            }
-
-            DB::table('faculty_schedules')->updateOrInsert(
-                $scheduleDate ? [
-                    'faculty_id' => $facultyId,
-                    'schedule_date' => $scheduleDate,
-                    'time_slot' => $request->input('time_slot'),
-                ] : [
-                    'faculty_id'  => $facultyId,
-                    'schedule_date' => null,
-                    'day_of_week' => $dayOfWeek,
-                    'time_slot'   => $request->input('time_slot'),
-                ],
-                [
-                    'day_of_week'  => $dayOfWeek,
-                    'slot_type'    => $slotType,
-                    'title'        => $request->input('title', $slotType),
-                    'is_available' => $slotType === 'Consultation' ? 1 : 0,
-                    'updated_at'   => now(),
-                    'created_at'   => now(),
-                ]
-            );
-        }
-
-        return back()->with('success', 'Schedule slot updated successfully!');
+        return back()->with('success', $message);
     }
 
 
@@ -130,24 +66,7 @@ class FacultyController extends Controller
     {
         $search = $request->input('search');
 
-        $query = User::where('role', 'student');
-
-        if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('course', 'LIKE', "%{$search}%");
-            });
-        }
-
-        $students = $query->orderBy('name', 'asc')->get();
-
-        $facultyId = Auth::id();
-        foreach ($students as $student) {
-            $student->total_consultations = Appointment::where('student_id', $student->id)
-                ->where('faculty_id', $facultyId)
-                ->count();
-        }
+        $students = $this->facultyService->studentManagement($search, Auth::id());
 
         return view('faculty.student-management', compact('students', 'search'));
     }

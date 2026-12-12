@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Appointment;
+use App\Models\FacultySchedule;
+use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -130,6 +132,63 @@ class ConsultationWorkflowTest extends TestCase
         $this->assertDatabaseCount('appointments', 0);
     }
 
+    public function test_admin_can_manage_one_time_and_weekly_faculty_unavailable_slots(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'approved']);
+        $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+        $faculty = User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+        $date = '2030-01-02';
+
+        $this->actingAs($admin)
+            ->get(route('admin.faculty-schedule', $faculty->id))
+            ->assertOk()
+            ->assertSee($faculty->name)
+            ->assertSee('Block a Specific Date and Time');
+        $this->actingAs($admin)
+            ->get(route('admin.faculty-directory'))
+            ->assertOk()
+            ->assertSee('Manage Schedule')
+            ->assertSee(route('admin.faculty-schedule', $faculty->id));
+
+        $this->actingAs($admin)
+            ->post(route('admin.faculty-schedule.save', $faculty->id), [
+                'schedule_date' => $date,
+                'time_slot' => '09:00 AM',
+                'slot_type' => 'Unavailable',
+            ])
+            ->assertRedirect(route('admin.faculty-schedule', $faculty->id));
+
+        $this->actingAs($admin)
+            ->post(route('admin.faculty-schedule.save', $faculty->id), [
+                'day_of_week' => 'Wed',
+                'time_slot' => '10:00 AM',
+                'slot_type' => 'Unavailable',
+            ])
+            ->assertRedirect(route('admin.faculty-schedule', $faculty->id));
+
+        $this->assertTrue(FacultySchedule::where('faculty_id', $faculty->id)
+            ->whereDate('schedule_date', $date)
+            ->where('time_slot', '09:00 AM')
+            ->where('slot_type', 'Unavailable')
+            ->exists());
+        $this->assertDatabaseHas('faculty_schedules', [
+            'faculty_id' => $faculty->id,
+            'schedule_date' => null,
+            'day_of_week' => 'Wed',
+            'time_slot' => '10:00 AM',
+            'slot_type' => 'Unavailable',
+        ]);
+
+        $this->actingAs($student)
+            ->getJson(route('student.availability-slots', [
+                'faculty_id' => $faculty->id,
+                'appointment_date' => $date,
+            ]))
+            ->assertOk()
+            ->assertJsonPath('slots.4.available', false)
+            ->assertJsonPath('slots.6.available', false);
+    }
+
     public function test_faculty_status_change_notifies_the_student(): void
     {
         $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
@@ -241,5 +300,63 @@ class ConsultationWorkflowTest extends TestCase
         $student->refresh();
         $this->assertSame('Updated Student', $student->name);
         $this->assertSame($passwordHash, $student->password);
+    }
+
+    public function test_admin_ticket_status_update_persists_and_missing_ticket_returns_not_found(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'approved']);
+        $ticket = SupportTicket::create([
+            'subject' => 'Cannot sign in',
+            'message' => 'Sign-in fails.',
+            'status' => 'open',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.support-tickets.update-status', $ticket->id), ['status' => 'closed'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('support_tickets', [
+            'id' => $ticket->id,
+            'status' => 'closed',
+        ]);
+
+        $this->post(route('admin.support-tickets.update-status', 999999), ['status' => 'closed'])
+            ->assertNotFound();
+    }
+
+    public function test_student_and_faculty_support_tickets_keep_their_role_specific_fields(): void
+    {
+        $faculty = User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+        $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+
+        $this->actingAs($faculty)
+            ->post(route('faculty.support.submit'), [
+                'subject' => 'Faculty issue',
+                'message' => 'Faculty ticket details.',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('support_tickets', [
+            'user_id' => $faculty->id,
+            'subject' => 'Faculty issue',
+            'category' => 'Technical Support',
+            'message' => 'Faculty ticket details.',
+            'status' => 'open',
+        ]);
+
+        $this->actingAs($student)
+            ->post(route('student.support.submit'), [
+                'subject' => 'Student issue',
+                'description' => 'Student ticket details.',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('support_tickets', [
+            'user_id' => $student->id,
+            'subject' => 'Student issue',
+            'category' => 'Student Support',
+            'message' => 'Student ticket details.',
+            'status' => 'open',
+        ]);
     }
 }
