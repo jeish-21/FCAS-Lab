@@ -20,6 +20,12 @@
         <div class="inner-glass-card"> 
             <h2 class="sub-title">SELECT YOUR ROLE TO LOG IN</h2> 
 
+            @if (session('password_reset_success'))
+                <div style="background: rgba(40, 167, 69, 0.25); border: 1px solid #28a745; color: #ffffff; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; text-align: center; font-weight: 500;">
+                    <i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> {{ session('password_reset_success') }}
+                </div>
+            @endif
+
             <!-- Role Options Grid --> 
             <div class="roles-grid"> 
                 <!-- Student Role --> 

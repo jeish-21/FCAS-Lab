@@ -26,11 +26,6 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('login');
         });
 
-        // I-disable ang CSRF para sa Postman
-        $middleware->validateCsrfTokens(except: [
-            '*',
-        ]);
-
         // I-rehistro ang 'role' middleware alias dinhi
         $middleware->alias([
             'role' => CheckRole::class,

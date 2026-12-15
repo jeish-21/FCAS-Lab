@@ -36,6 +36,7 @@
                 <a href="{{ route('admin.student-roster') }}" class="sidebar-link"><i class="fa-solid fa-graduation-cap"></i> STUDENT ROSTER</a>
                 <a href="{{ route('admin.all-appointments') }}" class="sidebar-link"><i class="fa-solid fa-calendar-check"></i> ALL APPOINTMENTS</a>
                 <a href="{{ route('admin.support-tickets') }}" class="sidebar-link"><i class="fa-solid fa-headset"></i> SUPPORT TICKETS</a>
+                <a href="{{ route('admin.password-reset-requests') }}" class="sidebar-link"><i class="fa-solid fa-key"></i> PASSWORD RESET REQUESTS</a>
             </aside>
 
             <main class="dashboard-content">

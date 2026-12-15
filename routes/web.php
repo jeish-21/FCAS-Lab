@@ -12,6 +12,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentAppointmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PasswordResetController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,6 +70,9 @@ Route::middleware(['auth', 'role:faculty'])->group(function () {
 // 6. Admin Dashboard & Sub-module Routes (Protected with auth and admin role middleware)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/password-reset-requests', [PasswordResetController::class, 'index'])->name('password-reset-requests');
+    Route::post('/password-reset-requests/{passwordResetRequest}/approve', [PasswordResetController::class, 'approve'])->name('password-reset-requests.approve');
+    Route::post('/password-reset-requests/{passwordResetRequest}/reject', [PasswordResetController::class, 'reject'])->name('password-reset-requests.reject');
     
     Route::get('/user-management', [AdminController::class, 'userManagement'])->name('user-management');
     Route::post('/users/{id}/approve', [AdminController::class, 'approveUser'])->name('users.approve');
@@ -120,9 +124,15 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
 // 8. Logout & Auth Routes
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/forgot-password', function () {
-    return view('auth.forgot-password');
-})->name('password.request');
+Route::get('/forgot-password', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'submitRequest'])
+    ->middleware('throttle:5,1')
+    ->name('password.request.submit');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::get('/password-reset/{token}', [PasswordResetController::class, 'showResetForm']);
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
+    ->middleware('throttle:10,1')
+    ->name('password.update');
 
 Route::get('/superadmin/login', function () {
     return view('auth.superadmin-login');

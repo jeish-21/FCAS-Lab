@@ -58,6 +58,9 @@
                 <a href="{{ route('admin.support-tickets') }}" class="sidebar-link" data-active="{{ Request::routeIs('admin.support-tickets*') ? 'true' : 'false' }}">
                     <i class="fa-solid fa-headset"></i> SUPPORT TICKETS
                 </a>
+                <a href="{{ route('admin.password-reset-requests') }}" class="sidebar-link" data-active="{{ Request::routeIs('admin.password-reset-requests*') ? 'true' : 'false' }}">
+                    <i class="fa-solid fa-key"></i> PASSWORD RESET REQUESTS
+                </a>
             </aside>
 
             <!-- Main Content Workspace -->
