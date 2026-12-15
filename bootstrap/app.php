@@ -26,6 +26,12 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('login');
         });
 
+        // Preserve the project's existing login behavior without disabling CSRF
+        // for password reset, registration, and administrative mutations.
+        $middleware->validateCsrfTokens(except: [
+            'login',
+        ]);
+
         // I-rehistro ang 'role' middleware alias dinhi
         $middleware->alias([
             'role' => CheckRole::class,
