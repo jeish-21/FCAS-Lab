@@ -104,7 +104,7 @@
                                     <th style="padding: 12px 15px;">Requested Role</th>
                                     <th style="padding: 12px 15px;">Department / Course / Designation</th>
                                     <th style="padding: 12px 15px;">Student ID</th>
-                                    <th style="padding: 12px 15px; text-align: center;">COR / Actions</th>
+                                    <th style="padding: 12px 15px; text-align: center;">Verification Document / Actions</th>
                                 </tr>
                             </thead>
                             <tbody style="font-size: 0.9rem;">
@@ -130,6 +130,11 @@
                                             @if($user->role === 'student' && $user->cor_path)
                                                 <a href="{{ route('admin.users.cor', $user->id) }}" target="_blank" rel="noopener" style="background: #2563eb; color: white; padding: 6px 10px; border-radius: 8px; font-weight: 700; text-decoration: none;">
                                                     <i class="fa-solid fa-file-arrow-down"></i> View COR
+                                                </a>
+                                            @endif
+                                            @if($user->role === 'faculty' && $user->cor_path)
+                                                <a href="{{ route('admin.users.cor', $user->id) }}" target="_blank" rel="noopener" style="background: #2563eb; color: white; padding: 6px 10px; border-radius: 8px; font-weight: 700; text-decoration: none;">
+                                                    <i class="fa-solid fa-file-arrow-down"></i> View Proof
                                                 </a>
                                             @endif
                                             <a href="{{ route('admin.users.edit', $user->id) }}" style="background: rgba(255,255,255,0.2); color: white; padding: 6px 10px; border-radius: 8px; font-weight: 700; text-decoration: none;">Edit</a>

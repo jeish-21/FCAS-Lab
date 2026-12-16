@@ -24,6 +24,9 @@ class RegisterRequest extends FormRequest
             'cor'        => $role === 'student'
                 ? 'required|file|mimes:pdf,jpg,jpeg,png,webp,gif|max:10240'
                 : 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,gif|max:10240',
+            'proof'      => $role === 'faculty'
+                ? 'required|file|mimes:pdf,jpg,jpeg,png,webp,gif|max:10240'
+                : 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,gif|max:10240',
         ];
     }
 }

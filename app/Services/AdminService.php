@@ -111,6 +111,11 @@ class AdminService
                 'cor' => 'A COR document must be available for review before approving this student.',
             ]);
         }
+        if ($user->role === 'faculty' && !$this->hasValidCor($user)) {
+            throw ValidationException::withMessages([
+                'proof' => 'Proof of faculty status must be available for review before approving this faculty account.',
+            ]);
+        }
 
         $user->status = 'approved';
         $user->save();
@@ -161,7 +166,7 @@ class AdminService
      */
     public function hasValidCor(User $user): bool
     {
-        return $user->role === 'student'
+        return in_array($user->role, ['student', 'faculty'], true)
             && $user->cor_path
             && Storage::disk('local')->exists($user->cor_path);
     }

@@ -91,6 +91,12 @@ class AuthController extends Controller
                 throw new \RuntimeException('The COR document could not be stored.');
             }
         }
+        if ($postRole === 'faculty') {
+            $corPath = $request->file('proof')->store('faculty-proof', 'local');
+            if ($corPath === false) {
+                throw new \RuntimeException('The faculty proof document could not be stored.');
+            }
+        }
 
         $this->authService->createUser(
             $this->authService->makeRegistrationAttributes($request->all(), $postRole, $corPath)

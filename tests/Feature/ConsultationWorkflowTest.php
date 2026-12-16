@@ -16,6 +16,58 @@ class ConsultationWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_faculty_registration_requires_and_stores_proof_document(): void
+    {
+        Storage::fake('local');
+
+        $this->post(route('register.post', ['role' => 'faculty']), [
+            'first_name' => 'Jane',
+            'last_name' => 'Faculty',
+            'department' => 'CEIT',
+            'designation' => 'Instructor',
+            'email' => 'jane.faculty',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('proof');
+
+        $this->assertDatabaseMissing('users', ['email' => 'jane.faculty@ssct.edu.ph']);
+
+        $this->post(route('register.post', ['role' => 'faculty']), [
+            'first_name' => 'Jane',
+            'last_name' => 'Faculty',
+            'department' => 'CEIT',
+            'designation' => 'Instructor',
+            'email' => 'jane.faculty',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'proof' => UploadedFile::fake()->create('faculty-proof.pdf', 100, 'application/pdf'),
+        ])->assertRedirect(route('login', ['role' => 'faculty']));
+
+        $faculty = User::where('email', 'jane.faculty@ssct.edu.ph')->firstOrFail();
+        $this->assertSame('faculty', $faculty->role);
+        $this->assertSame('pending', $faculty->status);
+        Storage::disk('local')->assertExists($faculty->cor_path);
+    }
+
+    public function test_admin_cannot_approve_faculty_without_proof_document(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'approved']);
+        $faculty = User::factory()->create([
+            'role' => 'faculty',
+            'status' => 'pending',
+            'cor_path' => null,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.approve', $faculty->id))
+            ->assertSessionHasErrors('proof');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $faculty->id,
+            'status' => 'pending',
+        ]);
+    }
+
     public function test_consultation_logs_use_real_summary_action_instead_of_pdf_placeholder(): void
     {
         $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);

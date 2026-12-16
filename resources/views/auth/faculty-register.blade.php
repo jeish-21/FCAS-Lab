@@ -33,7 +33,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('register.post', ['role' => 'faculty']) }}" method="POST" class="register-form">
+            <form action="{{ route('register.post', ['role' => 'faculty']) }}" method="POST" class="register-form" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="role" value="faculty">
 
@@ -95,6 +95,14 @@
                             <input type="password" name="password_confirmation" placeholder="Confirm Password" required>
                         </div>
                     </div>
+                </div>
+
+                <div class="input-field-wrapper">
+                    <div class="input-box" style="height:auto; min-height:54px;">
+                        <i class="fa-solid fa-file-circle-check input-icon"></i>
+                        <input type="file" name="proof" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,application/pdf,image/*" required style="padding:14px 10px 14px 45px;">
+                    </div>
+                    <span class="input-subtext">Upload proof of faculty status (ID, appointment letter, or official document). PDF or image, up to 10 MB.</span>
                 </div>
 
                 <button type="submit" class="btn-submit">CREATE FACULTY ACCOUNT</button>

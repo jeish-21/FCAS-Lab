@@ -69,15 +69,19 @@ class AdminController extends Controller
 
     public function downloadCor($id)
     {
-        $user = $this->adminService->student((int) $id);
+        $user = $this->adminService->user((int) $id);
         $path = $this->adminService->corPath($user);
         abort_unless($path, 404);
 
         $disk = Storage::disk('local');
-        abort_unless($disk->exists($path), 404, 'COR file not found.');
+        abort_unless($disk->exists($path), 404, 'Verification document not found.');
 
         $extension = pathinfo($path, PATHINFO_EXTENSION);
-        $filename = 'student-' . $user->student_id . '-cor' . ($extension ? '.' . $extension : '');
+        if ($user->role === 'faculty') {
+            $filename = 'faculty-proof-' . $user->id . ($extension ? '.' . $extension : '');
+        } else {
+            $filename = 'student-' . $user->student_id . '-cor' . ($extension ? '.' . $extension : '');
+        }
 
         return $disk->response($path, $filename, [], 'inline');
     }
