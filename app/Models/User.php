@@ -26,6 +26,7 @@ class User extends Authenticatable
         'status',
         'student_id',
         'course',
+        'year_level',
         'department',
         'designation',
         'cor_path',
@@ -51,6 +52,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'year_level' => 'integer',
         ];
     }
 

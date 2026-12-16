@@ -10,7 +10,7 @@ class StudentIntegrationTest extends TestCase
 {
     use DatabaseMigrations;
 
-    public function test_student_import_maps_and_converts_fake_data_without_saving(): void
+    public function test_student_import_creates_a_pending_student_account(): void
     {
         $before = User::query()->count();
 
@@ -21,15 +21,61 @@ class StudentIntegrationTest extends TestCase
             'year_level' => '2',
         ]);
 
-        $response->assertOk()
+        $response->assertCreated()
             ->assertExactJson([
                 'student_code' => '2026-001',
                 'name' => 'Maria Santos',
                 'email' => 'maria@example.com',
                 'year' => 2,
+                'action' => 'created',
+            ]);
+
+        $this->assertSame($before + 1, User::query()->count());
+        $this->assertDatabaseHas('users', [
+            'student_id' => '2026-001',
+            'name' => 'Maria Santos',
+            'email' => 'maria@example.com',
+            'year_level' => 2,
+            'role' => 'student',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_student_import_is_idempotent_and_updates_existing_student_data(): void
+    {
+        $student = User::factory()->create([
+            'student_id' => '2026-002',
+            'name' => 'Old Name',
+            'email' => 'old@example.com',
+            'role' => 'student',
+            'status' => 'approved',
+            'year_level' => 1,
+        ]);
+        $before = User::query()->count();
+
+        $this->postJson('/api/students/import', [
+            'student_id' => '2026-002',
+            'full_name' => 'Updated Name',
+            'email_address' => 'updated@example.com',
+            'year_level' => '3',
+        ])->assertOk()
+            ->assertJson([
+                'action' => 'updated',
+                'student_code' => '2026-002',
+                'name' => 'Updated Name',
+                'email' => 'updated@example.com',
+                'year' => 3,
             ]);
 
         $this->assertSame($before, User::query()->count());
+        $this->assertDatabaseHas('users', [
+            'id' => $student->id,
+            'name' => 'Updated Name',
+            'email' => 'updated@example.com',
+            'role' => 'student',
+            'status' => 'approved',
+            'year_level' => 3,
+        ]);
     }
 
     public function test_student_import_rejects_year_level_9(): void
