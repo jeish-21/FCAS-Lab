@@ -128,6 +128,23 @@ class ConsultationWorkflowTest extends TestCase
             ->assertDontSee('faculty-select-card selected');
     }
 
+    public function test_booking_without_a_selected_faculty_shows_a_friendly_error(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+
+        $this->actingAs($student)
+            ->post(route('student.book-appointment.post'), [
+                'faculty_id' => '',
+                'appointment_date' => now()->addDay()->toDateString(),
+                'time_slot' => '09:00 AM',
+                'reason' => 'Project consultation',
+                'consultation_type' => 'In-Person Office',
+            ])
+            ->assertSessionHasErrors([
+                'faculty_id' => 'Please select a faculty member before booking.',
+            ]);
+    }
+
     public function test_student_cannot_book_a_faculty_blocked_slot(): void
     {
         $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);

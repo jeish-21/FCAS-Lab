@@ -76,7 +76,7 @@
                         Your student account is pending approval. Appointment booking will be available after an administrator approves your registration.
                     </div>
                 @else
-                <form action="{{ route('student.book-appointment.post') }}" method="POST">
+                <form id="bookAppointmentForm" action="{{ route('student.book-appointment.post') }}" method="POST">
                     @csrf
                     
                     @php
@@ -94,6 +94,9 @@
                             
                             <div style="margin-bottom: 12px;">
                                 <input type="text" id="faculty_search" onkeyup="filterFacultySelection()" placeholder="Search Faculty..." class="glass-input">
+                            </div>
+                            <div id="facultySelectionError" role="alert" style="display: none; margin-bottom: 10px; background: rgba(239,68,68,.18); border: 1px solid #ef4444; color:#fecaca; border-radius:8px; padding:8px 10px; font-size:.78rem; font-weight:600;">
+                                Please select a faculty member before booking.
                             </div>
 
                             <div id="facultyListWrapper" style="display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto;">
@@ -395,7 +398,6 @@ function selectFaculty(id, element) {
         const check = element.querySelector('.faculty-selected-check');
         if (check) check.style.display = 'none';
         hiddenFacultyInput.value = '';
-        refreshAvailability();
         return;
     }
 
@@ -414,6 +416,8 @@ function selectFaculty(id, element) {
     element.style.boxShadow = '0 0 16px rgba(42, 226, 105, 0.48), inset 0 0 12px rgba(42, 226, 105, 0.12)';
     const selectedCheck = element.querySelector('.faculty-selected-check');
     if (selectedCheck) selectedCheck.style.display = 'inline-flex';
+    const facultyError = document.getElementById('facultySelectionError');
+    if (facultyError) facultyError.style.display = 'none';
     refreshAvailability();
 }
 
@@ -422,6 +426,19 @@ function refreshAvailability() {
     url.searchParams.set('faculty_id', document.getElementById('selected_faculty_id').value);
     url.searchParams.set('appointment_date', document.getElementById('appointment_date').value);
     window.location.href = url.toString();
+}
+
+const bookAppointmentForm = document.getElementById('bookAppointmentForm');
+if (bookAppointmentForm) {
+    bookAppointmentForm.addEventListener('submit', function (event) {
+        const selectedFaculty = document.getElementById('selected_faculty_id').value;
+        const facultyError = document.getElementById('facultySelectionError');
+        if (!selectedFaculty) {
+            event.preventDefault();
+            if (facultyError) facultyError.style.display = 'block';
+            document.getElementById('facultyListWrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
 }
 
 async function refreshTimeSlots() {

@@ -25,4 +25,13 @@ class BookAppointmentRequest extends FormRequest
             'consultation_type' => ['required', Rule::enum(ConsultationType::class)],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'faculty_id.required' => 'Please select a faculty member before booking.',
+            'faculty_id.integer' => 'Please select a valid faculty member before booking.',
+            'faculty_id.exists' => 'Please select a valid faculty member before booking.',
+        ];
+    }
 }
