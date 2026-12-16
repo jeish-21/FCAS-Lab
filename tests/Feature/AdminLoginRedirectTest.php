@@ -5,9 +5,34 @@ namespace Tests\Feature;
 use App\Models\User;
 use Tests\TestCase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 
 class AdminLoginRedirectTest extends TestCase
 {
+    use DatabaseMigrations;
+
+    public function test_logout_get_route_clears_auth_and_redirects_to_welcome(): void
+    {
+        $user = User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+
+        $this->actingAs($user)
+            ->get('/logout')
+            ->assertRedirect(route('welcome'));
+
+        $this->assertGuest();
+    }
+
+    public function test_logout_post_route_clears_auth_and_redirects_to_welcome(): void
+    {
+        $user = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+
+        $this->actingAs($user)
+            ->post('/logout')
+            ->assertRedirect(route('welcome'));
+
+        $this->assertGuest();
+    }
+
     public function test_guest_visiting_admin_dashboard_is_sent_to_admin_login(): void
     {
         $response = $this->get('/admin/dashboard');

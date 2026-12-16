@@ -127,39 +127,6 @@
                             </form>
                         </div> 
 
-                        <!-- Bottom 3-Column Channels Cards -->
-                        <div class="support-channels-grid">
-                            <a href="javascript:void(0)" onclick="alert('Live Chat Support feature is active! Connecting to an agent...')" class="channel-card" style="text-decoration: none;">
-                                <div class="channel-icon icon-blue">
-                                    <i class="fa-solid fa-comments"></i>
-                                </div>
-                                <div class="channel-info">
-                                    <strong>Live Chat</strong>
-                                    <span>Online Now</span>
-                                </div>
-                            </a>
-
-                            <a href="mailto:Support@snsu.edu.ph" class="channel-card" style="text-decoration: none;">
-                                <div class="channel-icon icon-orange">
-                                    <i class="fa-solid fa-envelope"></i>
-                                </div>
-                                <div class="channel-info">
-                                    <strong>Direct Email</strong>
-                                    <span>Support@snsu.edu.ph</span>
-                                </div>
-                            </a>
-
-                            <a href="tel:9005547289" class="channel-card" style="text-decoration: none;">
-                                <div class="channel-icon icon-green">
-                                    <i class="fa-solid fa-phone"></i>
-                                </div>
-                                <div class="channel-info">
-                                    <strong>Call Us</strong>
-                                    <small>Support Hotline:</small>
-                                    <span>(900) 554-7289</span>
-                                </div>
-                            </a>
-                        </div>
                     </div>
 
                     <!-- Right Side FAQ Column with Dynamic Interactive Search & Accordions -->

@@ -106,7 +106,7 @@
                                 <div>Time</div>
                                 <div>Faculty Member</div>
                                 <div>Status</div>
-                                <div>Action / Summary</div>
+                                <div>Summary</div>
                             </div>
 
                             <div class="logs-table-body-custom" id="logsTableBody">
@@ -139,11 +139,20 @@
                                             @endif
                                         </div>
                                         <div>
-                                            <button type="button" class="btn-pdf-glass" onclick="downloadSummary('{{ $log->id }}')">
-                                                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                                            <button type="button" class="btn-pdf-glass"
+                                                onclick="openConsultationSummary(this)"
+                                                data-id="{{ $log->id }}"
+                                                data-date="{{ \Carbon\Carbon::parse($log->appointment_date)->format('M d, Y') }}"
+                                                data-time="{{ $log->time_slot }}"
+                                                data-faculty="{{ $log->faculty->name ?? 'Faculty Member' }}"
+                                                data-reason="{{ $log->reason }}"
+                                                data-description="{{ $log->description }}"
+                                                data-type="{{ $log->consultation_type }}"
+                                                data-status="{{ ucfirst($log->status) }}">
+                                                <i class="fa-solid fa-file-lines" style="color: #2ae269;"></i>
                                                 <div class="pdf-text">
-                                                    <span>Download Log</span>
-                                                    <small>PDF Summary</small>
+                                                    <span>View Summary</span>
+                                                    <small>Consultation Details</small>
                                                 </div>
                                             </button>
                                         </div>
@@ -164,11 +173,20 @@
                                             <span class="pill-badge" style="background: #eab308; color: #1a1a1a;"><i class="fa-solid fa-clock"></i> Pending</span>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn-pdf-glass" onclick="downloadSummary('SAMPLE-01')">
-                                                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                                            <button type="button" class="btn-pdf-glass"
+                                                onclick="openConsultationSummary(this)"
+                                                data-id="SAMPLE-01"
+                                                data-date="Oct 20, 2026"
+                                                data-time="08:30 AM"
+                                                data-faculty="Leah Latoza"
+                                                data-reason="Grades Consultation"
+                                                data-description=""
+                                                data-type="In-Person"
+                                                data-status="Pending">
+                                                <i class="fa-solid fa-file-lines" style="color: #2ae269;"></i>
                                                 <div class="pdf-text">
-                                                    <span>Download Log</span>
-                                                    <small>PDF Summary</small>
+                                                    <span>View Summary</span>
+                                                    <small>Consultation Details</small>
                                                 </div>
                                             </button>
                                         </div>
@@ -184,6 +202,17 @@
         </div>
     </div>
 </div>
+
+<dialog id="consultationSummaryDialog" style="position:fixed; inset:0; margin:auto; width:min(520px, calc(100% - 32px)); max-height:calc(100vh - 32px); border:1px solid rgba(200,178,115,.55); border-radius:16px; padding:0; background:#1b2a1d; color:white; box-shadow:0 18px 45px rgba(0,0,0,.65);">
+    <div style="padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+            <h3 style="margin:0; color:#2ae269;">Consultation Summary</h3>
+            <button type="button" onclick="closeConsultationSummary()" aria-label="Close summary" style="border:0;background:transparent;color:white;font-size:1.25rem;cursor:pointer;">&times;</button>
+        </div>
+        <div id="consultationSummaryContent" style="display:grid; grid-template-columns:130px 1fr; gap:10px 14px; font-size:.88rem;"></div>
+        <button type="button" onclick="closeConsultationSummary()" style="width:100%; margin-top:20px; background:#2ae269; border:0; border-radius:10px; color:#13210f; font-weight:800; padding:10px; cursor:pointer;">Close</button>
+    </div>
+</dialog>
 
 <!-- Dynamic Search, Date Persistence & Filtering Script -->
 <script>
@@ -247,8 +276,47 @@
         filterLogsTable();
     }
 
-    function downloadSummary(logId) {
-        alert('Generating PDF summary download for Consultation Log ID: #' + logId);
+    function openConsultationSummary(summary) {
+        const content = document.getElementById('consultationSummaryContent');
+        if (summary instanceof HTMLElement) {
+            summary = {
+                id: summary.dataset.id,
+                date: summary.dataset.date,
+                time: summary.dataset.time,
+                faculty: summary.dataset.faculty,
+                reason: summary.dataset.reason,
+                description: summary.dataset.description,
+                type: summary.dataset.type,
+                status: summary.dataset.status,
+            };
+        }
+        const fields = [
+            ['Reference', '#' + summary.id],
+            ['Date', summary.date || 'N/A'],
+            ['Time', summary.time || 'N/A'],
+            ['Faculty', summary.faculty || 'N/A'],
+            ['Status', summary.status || 'N/A'],
+            ['Reason', summary.reason || 'N/A'],
+            ['Type', summary.type || 'N/A'],
+            ['Description', summary.description || 'No description provided'],
+        ];
+
+        content.innerHTML = fields.map(function(field) {
+            return '<strong style="color:#c8b273;">' + escapeSummaryText(field[0]) + '</strong>' +
+                '<span>' + escapeSummaryText(field[1]) + '</span>';
+        }).join('');
+
+        document.getElementById('consultationSummaryDialog').showModal();
+    }
+
+    function closeConsultationSummary() {
+        document.getElementById('consultationSummaryDialog').close();
+    }
+
+    function escapeSummaryText(value) {
+        const span = document.createElement('span');
+        span.textContent = value == null ? '' : String(value);
+        return span.innerHTML;
     }
 </script>
 @endsection

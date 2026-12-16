@@ -16,6 +16,31 @@ class ConsultationWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_consultation_logs_use_real_summary_action_instead_of_pdf_placeholder(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+        $faculty = User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+
+        Appointment::create([
+            'student_id' => $student->id,
+            'faculty_id' => $faculty->id,
+            'reason' => 'Thesis Advising',
+            'description' => 'Chapter review',
+            'consultation_type' => 'In-Person Office',
+            'appointment_date' => now()->addDay()->toDateString(),
+            'time_slot' => '08:30 AM',
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('student.consultation-logs'))
+            ->assertOk()
+            ->assertSee('View Summary')
+            ->assertSee('Consultation Details')
+            ->assertDontSee('PDF Summary')
+            ->assertDontSee('Generating PDF summary download');
+    }
+
     public function test_student_registration_requires_a_cor_and_starts_pending(): void
     {
         Storage::fake('local');
@@ -118,7 +143,9 @@ class ConsultationWorkflowTest extends TestCase
         $this->actingAs($student)
             ->get(route('student.book-appointment', ['faculty_id' => $faculty->id, 'appointment_date' => $date]))
             ->assertOk()
-            ->assertSee('09:00 AM - Unavailable');
+            ->assertSee('09:00 AM')
+            ->assertSee('Unavailable')
+            ->assertSee('availability-option unavailable');
 
         $this->post(route('student.book-appointment.post'), [
             'faculty_id' => $faculty->id,
@@ -130,6 +157,53 @@ class ConsultationWorkflowTest extends TestCase
             ->assertSessionHasErrors('time_slot');
 
         $this->assertDatabaseCount('appointments', 0);
+    }
+
+    public function test_faculty_schedule_grid_matches_the_full_student_time_range(): void
+    {
+        $faculty = User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+
+        $this->actingAs($faculty)
+            ->get(route('faculty.my-schedule'))
+            ->assertOk()
+            ->assertSee('07:00 AM')
+            ->assertSee('05:00 PM')
+            ->assertSee('08:30 PM');
+    }
+
+    public function test_weekly_unavailable_slots_apply_only_to_the_matching_weekday(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+        $faculty = User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+
+        FacultySchedule::create([
+            'faculty_id' => $faculty->id,
+            'schedule_date' => null,
+            'day_of_week' => 'Wed',
+            'time_slot' => '09:00 AM',
+            'slot_type' => 'Unavailable',
+            'is_available' => false,
+        ]);
+
+        $this->actingAs($student)
+            ->getJson(route('student.availability-slots', [
+                'faculty_id' => $faculty->id,
+                'appointment_date' => '2026-12-16',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('slots.4.time', '09:00 AM')
+            ->assertJsonPath('slots.4.available', false)
+            ->assertJsonPath('slots.4.reason', 'Unavailable');
+
+        $this->actingAs($student)
+            ->getJson(route('student.availability-slots', [
+                'faculty_id' => $faculty->id,
+                'appointment_date' => '2026-12-15',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('slots.4.time', '09:00 AM')
+            ->assertJsonPath('slots.4.available', true)
+            ->assertJsonPath('slots.4.reason', 'Available');
     }
 
     public function test_admin_can_manage_one_time_and_weekly_faculty_unavailable_slots(): void

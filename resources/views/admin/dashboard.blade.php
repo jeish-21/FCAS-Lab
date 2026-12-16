@@ -167,9 +167,6 @@
                     </div>
                 </div>
 
-                <div class="footer-nav-link" style="margin-top: 20px; text-align: center;">
-                    <a href="{{ route('welcome') }}" style="color: #2ae269; text-decoration: underline;">Back to Main Site</a>
-                </div>
             </main>
         </div>
     </div>

@@ -215,9 +215,6 @@
                     </div>
                 </div>
 
-                <div class="footer-nav-link" style="margin-top: 15px;">
-                    <a href="{{ route('welcome') }}"><u>Back to Main Site</u></a>
-                </div>
             </main>
         </div>
     </div>

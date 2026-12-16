@@ -123,16 +123,25 @@
                             <h3 style="color: white; margin-top: 0; font-size: 1.05rem;">Step 2: Choose Date & Time</h3>
                             
                             <div style="margin-bottom: 15px;">
-                                <label style="display: block; color: #e0e0e0; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px;">Select Date</label>
+                                <label style="display: block; color: #e0e0e0; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px;">
+                                    Select Date
+                                    @if(!empty($selectedDate))
+                                        <span style="color: #c8b273;">({{ \Carbon\Carbon::parse($selectedDate)->format('l') }})</span>
+                                    @endif
+                                </label>
                                 <input type="date" id="appointment_date" name="appointment_date" value="{{ $selectedDate }}" class="glass-input" min="{{ date('Y-m-d') }}" onchange="refreshAvailability()" required>
                             </div>
 
                             <div style="margin-bottom: 15px;">
                                 <label style="display: block; color: #e0e0e0; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px;">Available Time Slots (7:00 AM - 8:30 PM)</label>
                                 <div class="glass-select-wrapper">
-                                    <select name="time_slot" id="time_slot" class="glass-select" required>
-                                        <option value="" disabled selected class="glass-option">-- Select Preferred Time --</option>
-                                        
+                                    <div class="availability-dropdown" id="availability_dropdown">
+                                        <input type="hidden" name="time_slot" id="time_slot" value="">
+                                        <button type="button" id="availability_dropdown_trigger" class="availability-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                            <span id="availability_dropdown_text">-- Select Preferred Time --</span>
+                                            <i class="fa-solid fa-chevron-down"></i>
+                                        </button>
+                                        <div id="availability_dropdown_menu" class="availability-dropdown-menu" role="listbox" aria-label="Available time slots">
                                         @php
                                             $allTimeSlots = [
                                                 '07:00 AM', '07:30 AM', '08:00 AM', '08:30 AM', 
@@ -157,17 +166,19 @@
                                             @endphp
 
                                             @if($isBooked || $isMarkedUnavailable || $isOutsideConsultationSchedule)
-                                                <option value="{{ $time }}" disabled style="background-color: #ef4444; color: #ffffff; font-weight: bold;">
-                                                    {{ $time }} - {{ $isBooked ? 'Booked' : 'Unavailable' }}
-                                                </option>
+                                                <button type="button" class="availability-option unavailable" role="option" aria-disabled="true" disabled>
+                                                    <span>{{ $time }}</span>
+                                                    <strong>{{ $isBooked ? 'Booked' : 'Unavailable' }}</strong>
+                                                </button>
                                             @else
-                                                <!-- Available (BERDE) -->
-                                                <option value="{{ $time }}" class="glass-option" style="color: #2ae269; font-weight: bold;">
-                                                    ✅ {{ $time }} - Available
-                                                </option>
+                                                <button type="button" class="availability-option available" role="option" data-time="{{ $time }}">
+                                                    <span>{{ $time }}</span>
+                                                    <strong>Available</strong>
+                                                </button>
                                             @endif
                                         @endforeach
-                                    </select>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div id="availabilityRefreshError" role="alert" style="display: none; color: #fecaca; font-size: 0.8rem; margin-top: 6px;">
                                     Availability could not be refreshed. Reload the page to try again.
@@ -244,6 +255,86 @@
     width: 100%;
 }
 
+.availability-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.availability-dropdown-trigger {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    color: #ffffff;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.availability-dropdown.open .availability-dropdown-trigger {
+    border-color: #2ae269;
+    box-shadow: 0 0 10px rgba(42, 226, 105, 0.35);
+}
+
+.availability-dropdown-menu {
+    display: none;
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 6px;
+    background: #1d3021;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.availability-dropdown.open .availability-dropdown-menu {
+    display: grid;
+    gap: 5px;
+}
+
+.availability-option {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.availability-option.available {
+    background: rgba(42, 226, 105, 0.18);
+    color: #8fffb2;
+    border: 1px solid rgba(42, 226, 105, 0.55);
+}
+
+.availability-option.available strong {
+    color: #2ae269;
+}
+
+.availability-option.unavailable {
+    background: #ef4444;
+    color: #ffffff;
+    border: 1px solid #ff7777;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
 .glass-select-wrapper::after {
     content: '\f0d7';
     font-family: 'Font Awesome 6 Free';
@@ -309,12 +400,16 @@ function refreshAvailability() {
 }
 
 async function refreshTimeSlots() {
-    const select = document.getElementById('time_slot');
+    const dropdown = document.getElementById('availability_dropdown');
+    const trigger = document.getElementById('availability_dropdown_trigger');
+    const triggerText = document.getElementById('availability_dropdown_text');
+    const menu = document.getElementById('availability_dropdown_menu');
+    const hiddenInput = document.getElementById('time_slot');
     const facultyId = document.getElementById('selected_faculty_id');
     const date = document.getElementById('appointment_date');
     const error = document.getElementById('availabilityRefreshError');
 
-    if (!select || !facultyId || !facultyId.value || !date || !date.value) return;
+    if (!dropdown || !trigger || !menu || !hiddenInput || !facultyId || !facultyId.value || !date || !date.value) return;
 
     try {
         const url = new URL(@json(route('student.availability-slots')), window.location.origin);
@@ -324,21 +419,38 @@ async function refreshTimeSlots() {
         if (!response.ok) throw new Error('Availability request failed.');
 
         const result = await response.json();
-        const selectedTime = select.value;
-        select.replaceChildren(new Option('-- Select Preferred Time --', '', true, true));
+        const selectedTime = hiddenInput.value;
+        menu.replaceChildren();
 
         result.slots.forEach(slot => {
-            const option = new Option(`${slot.time} - ${slot.reason}`, slot.time);
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = `availability-option ${slot.available ? 'available' : 'unavailable'}`;
             option.disabled = !slot.available;
-            if (!slot.available) {
-                option.style.backgroundColor = '#ef4444';
-                option.style.color = '#ffffff';
+            option.setAttribute('role', 'option');
+            option.innerHTML = `<span>${slot.time}</span><strong>${slot.reason}</strong>`;
+
+            if (slot.available) {
+                option.dataset.time = slot.time;
+                option.addEventListener('click', function () {
+                    hiddenInput.value = slot.time;
+                    triggerText.textContent = `${slot.time} - Available`;
+                    dropdown.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
+                });
             }
-            select.add(option);
+
+            menu.appendChild(option);
         });
 
         if (result.slots.some(slot => slot.time === selectedTime && slot.available)) {
-            select.value = selectedTime;
+            hiddenInput.value = selectedTime;
+            triggerText.textContent = `${selectedTime} - Available`;
+        } else if (!selectedTime) {
+            triggerText.textContent = '-- Select Preferred Time --';
+        } else {
+            hiddenInput.value = '';
+            triggerText.textContent = '-- Select Preferred Time --';
         }
         error.style.display = 'none';
     } catch (error) {
@@ -346,7 +458,32 @@ async function refreshTimeSlots() {
     }
 }
 
-if (document.getElementById('time_slot')) {
+const availabilityDropdown = document.getElementById('availability_dropdown');
+const availabilityDropdownTrigger = document.getElementById('availability_dropdown_trigger');
+if (availabilityDropdown && availabilityDropdownTrigger) {
+    availabilityDropdownTrigger.addEventListener('click', function () {
+        const isOpen = availabilityDropdown.classList.toggle('open');
+        availabilityDropdownTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('.availability-option.available').forEach(option => {
+        option.addEventListener('click', function () {
+            const hiddenInput = document.getElementById('time_slot');
+            const triggerText = document.getElementById('availability_dropdown_text');
+            hiddenInput.value = this.dataset.time;
+            triggerText.textContent = `${this.dataset.time} - Available`;
+            availabilityDropdown.classList.remove('open');
+            availabilityDropdownTrigger.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!availabilityDropdown.contains(event.target)) {
+            availabilityDropdown.classList.remove('open');
+            availabilityDropdownTrigger.setAttribute('aria-expanded', 'false');
+        }
+    });
+
     window.setInterval(() => {
         if (document.visibilityState === 'visible') refreshTimeSlots();
     }, 15000);

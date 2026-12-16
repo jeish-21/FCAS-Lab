@@ -122,7 +122,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
 });
 
 // 8. Logout & Auth Routes
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::match(['GET', 'POST'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/forgot-password', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
 Route::post('/forgot-password', [PasswordResetController::class, 'submitRequest'])

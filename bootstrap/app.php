@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // for password reset, registration, and administrative mutations.
         $middleware->validateCsrfTokens(except: [
             'login',
+            'logout',
         ]);
 
         // I-rehistro ang 'role' middleware alias dinhi
