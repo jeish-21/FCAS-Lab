@@ -117,6 +117,17 @@ class ConsultationWorkflowTest extends TestCase
         $this->assertSame('rejected', $rejectionData['status']);
     }
 
+    public function test_faculty_is_not_selected_or_highlighted_before_explicit_selection(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
+        User::factory()->create(['role' => 'faculty', 'status' => 'approved']);
+
+        $this->actingAs($student)
+            ->get(route('student.book-appointment'))
+            ->assertOk()
+            ->assertDontSee('faculty-select-card selected');
+    }
+
     public function test_student_cannot_book_a_faculty_blocked_slot(): void
     {
         $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);

@@ -99,8 +99,8 @@ class AppointmentService
 
         $faculties = $query->orderBy('name', 'asc')->get();
 
-        if (!$faculties->contains('id', (int) $facultyId)) {
-            $facultyId = $faculties->first()->id ?? null;
+        if (empty($facultyId) || !$faculties->contains('id', (int) $facultyId)) {
+            $facultyId = null;
         }
 
         $scheduleData = $facultyId

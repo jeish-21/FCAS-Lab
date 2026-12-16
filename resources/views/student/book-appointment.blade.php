@@ -80,7 +80,7 @@
                     @csrf
                     
                     @php
-                        $selectedParamId = $facultyId ?? ($faculties->first()->id ?? '');
+                        $selectedParamId = $facultyId ?? '';
                     @endphp
 
                     <!-- Hidden Input for Selected Faculty ID -->
@@ -110,7 +110,7 @@
                                                 <h4 style="color: white; margin: 0; font-size: 0.88rem;">{{ $faculty->name }}</h4>
                                                 <p style="color: #aaa; margin: 2px 0 0 0; font-size: 0.75rem;">{{ $faculty->department ?? 'College of Computer Studies' }}</p>
                                             </div>
-                                            <i class="faculty-selected-check fa-solid fa-check" style="display: {{ $isSelected ? 'inline-flex' : 'none' }}; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: #2ae269; color: #12340a; font-size: 0.75rem;"></i>
+                                            <i class="faculty-selected-check fa-solid fa-check" style="display: none; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: #2ae269; color: #12340a; font-size: 0.75rem;"></i>
                                         </div>
                                     @endforeach
                                 @else
