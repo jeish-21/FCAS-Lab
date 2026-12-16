@@ -143,6 +143,8 @@ class ConsultationWorkflowTest extends TestCase
         $this->actingAs($student)
             ->get(route('student.book-appointment', ['faculty_id' => $faculty->id, 'appointment_date' => $date]))
             ->assertOk()
+            ->assertSee('faculty-select-card selected')
+            ->assertSee('faculty-selected-check')
             ->assertSee('09:00 AM')
             ->assertSee('Unavailable')
             ->assertSee('availability-option unavailable');

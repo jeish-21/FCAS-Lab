@@ -102,14 +102,15 @@
                                         @php
                                             $isSelected = ($faculty->id == $selectedParamId);
                                         @endphp
-                                        <div class="faculty-select-card" id="faculty-card-{{ $faculty->id }}" onclick="selectFaculty({{ $faculty->id }}, this)" style="background: {{ $isSelected ? 'rgba(42, 226, 105, 0.2)' : 'rgba(255,255,255,0.08)' }}; border: 1px solid {{ $isSelected ? '#2ae269' : 'rgba(255,255,255,0.15)' }}; border-radius: 12px; padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s;">
+                                        <div class="faculty-select-card {{ $isSelected ? 'selected' : '' }}" id="faculty-card-{{ $faculty->id }}" onclick="selectFaculty({{ $faculty->id }}, this)" style="background: {{ $isSelected ? 'rgba(42, 226, 105, 0.32)' : 'rgba(255,255,255,0.08)' }}; border: 2px solid {{ $isSelected ? '#2ae269' : 'rgba(255,255,255,0.15)' }}; border-radius: 12px; padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s; box-shadow: {{ $isSelected ? '0 0 16px rgba(42, 226, 105, 0.48), inset 0 0 12px rgba(42, 226, 105, 0.12)' : 'none' }};">
                                             <div style="width: 36px; height: 36px; border-radius: 50%; background: #2ae269; color: #1a1a1a; font-weight: 800; display: flex; align-items: center; justify-content: center;">
                                                 {{ strtoupper(substr($faculty->name, 0, 1)) }}
                                             </div>
-                                            <div>
+                                            <div style="flex: 1;">
                                                 <h4 style="color: white; margin: 0; font-size: 0.88rem;">{{ $faculty->name }}</h4>
                                                 <p style="color: #aaa; margin: 2px 0 0 0; font-size: 0.75rem;">{{ $faculty->department ?? 'College of Computer Studies' }}</p>
                                             </div>
+                                            <i class="faculty-selected-check fa-solid fa-check" style="display: {{ $isSelected ? 'inline-flex' : 'none' }}; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: #2ae269; color: #12340a; font-size: 0.75rem;"></i>
                                         </div>
                                     @endforeach
                                 @else
@@ -384,11 +385,19 @@
 function selectFaculty(id, element) {
     document.getElementById('selected_faculty_id').value = id;
     document.querySelectorAll('.faculty-select-card').forEach(card => {
+        card.classList.remove('selected');
         card.style.background = 'rgba(255,255,255,0.08)';
-        card.style.border = '1px solid rgba(255,255,255,0.15)';
+        card.style.border = '2px solid rgba(255,255,255,0.15)';
+        card.style.boxShadow = 'none';
+        const check = card.querySelector('.faculty-selected-check');
+        if (check) check.style.display = 'none';
     });
-    element.style.background = 'rgba(42, 226, 105, 0.2)';
-    element.style.border = '1px solid #2ae269';
+    element.classList.add('selected');
+    element.style.background = 'rgba(42, 226, 105, 0.32)';
+    element.style.border = '2px solid #2ae269';
+    element.style.boxShadow = '0 0 16px rgba(42, 226, 105, 0.48), inset 0 0 12px rgba(42, 226, 105, 0.12)';
+    const selectedCheck = element.querySelector('.faculty-selected-check');
+    if (selectedCheck) selectedCheck.style.display = 'inline-flex';
     refreshAvailability();
 }
 
