@@ -117,7 +117,7 @@ class ConsultationWorkflowTest extends TestCase
         $this->assertSame('rejected', $rejectionData['status']);
     }
 
-    public function test_faculty_is_not_selected_or_highlighted_before_explicit_selection(): void
+    public function test_faculty_is_not_selected_before_explicit_selection(): void
     {
         $student = User::factory()->create(['role' => 'student', 'status' => 'approved']);
         User::factory()->create(['role' => 'faculty', 'status' => 'approved']);

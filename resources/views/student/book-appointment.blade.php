@@ -383,7 +383,23 @@
 
 <script>
 function selectFaculty(id, element) {
-    document.getElementById('selected_faculty_id').value = id;
+    const hiddenFacultyInput = document.getElementById('selected_faculty_id');
+    const isAlreadySelected = element.classList.contains('selected')
+        && String(hiddenFacultyInput.value) === String(id);
+
+    if (isAlreadySelected) {
+        element.classList.remove('selected');
+        element.style.background = 'rgba(255,255,255,0.08)';
+        element.style.border = '2px solid rgba(255,255,255,0.15)';
+        element.style.boxShadow = 'none';
+        const check = element.querySelector('.faculty-selected-check');
+        if (check) check.style.display = 'none';
+        hiddenFacultyInput.value = '';
+        refreshAvailability();
+        return;
+    }
+
+    hiddenFacultyInput.value = id;
     document.querySelectorAll('.faculty-select-card').forEach(card => {
         card.classList.remove('selected');
         card.style.background = 'rgba(255,255,255,0.08)';
